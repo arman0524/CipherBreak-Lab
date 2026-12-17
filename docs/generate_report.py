@@ -8,7 +8,7 @@ from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import inch
 from reportlab.platypus import (
     Image,
-    PageBreak,
+    KeepTogether,
     Paragraph,
     SimpleDocTemplate,
     Spacer,
@@ -26,10 +26,10 @@ def build_pdf() -> Path:
     doc = SimpleDocTemplate(
         str(OUTPUT_PDF),
         pagesize=A4,
-        rightMargin=46,
-        leftMargin=46,
-        topMargin=46,
-        bottomMargin=46,
+        rightMargin=40,
+        leftMargin=40,
+        topMargin=36,
+        bottomMargin=36,
         title="CS _ CipherBreakLab _ Arman",
         author="Arman",
     )
@@ -38,51 +38,51 @@ def build_pdf() -> Path:
     title_style = ParagraphStyle(
         "DocTitle",
         parent=styles["Title"],
-        fontSize=21,
-        leading=25,
-        textColor=colors.HexColor("#0f172a"),
-        spaceAfter=6,
+        fontSize=20,
+        leading=24,
+        textColor=colors.black,
+        spaceAfter=4,
     )
     subtitle_style = ParagraphStyle(
         "DocSubtitle",
         parent=styles["Normal"],
-        fontSize=10.5,
-        leading=14,
-        textColor=colors.HexColor("#475569"),
-        spaceAfter=12,
+        fontSize=10,
+        leading=13,
+        textColor=colors.black,
+        spaceAfter=8,
     )
     h1_style = ParagraphStyle(
         "H1",
         parent=styles["Heading1"],
-        fontSize=13.5,
-        leading=17,
-        textColor=colors.HexColor("#0369a1"),
-        spaceBefore=12,
-        spaceAfter=5,
+        fontSize=13,
+        leading=16,
+        textColor=colors.black,
+        spaceBefore=10,
+        spaceAfter=4,
     )
     h2_style = ParagraphStyle(
         "H2",
         parent=styles["Heading2"],
-        fontSize=11,
-        leading=14,
-        textColor=colors.HexColor("#1e293b"),
-        spaceBefore=8,
-        spaceAfter=3,
+        fontSize=10.5,
+        leading=13,
+        textColor=colors.black,
+        spaceBefore=6,
+        spaceAfter=2,
     )
     body_style = ParagraphStyle(
         "Body",
         parent=styles["Normal"],
-        fontSize=9.8,
-        leading=14,
-        textColor=colors.HexColor("#1e293b"),
-        spaceAfter=5,
+        fontSize=9.5,
+        leading=13,
+        textColor=colors.black,
+        spaceAfter=4,
     )
     bullet_style = ParagraphStyle(
         "BulletItem",
         parent=body_style,
         leftIndent=14,
         bulletIndent=4,
-        spaceAfter=4,
+        spaceAfter=3,
     )
 
     story = []
@@ -103,7 +103,7 @@ def build_pdf() -> Path:
             subtitle_style,
         )
     )
-    story.append(Spacer(1, 6))
+    story.append(Spacer(1, 2))
 
     # 1. Selected Problem Statement and Reason for Selection
     story.append(Paragraph("1. Selected Problem Statement and Reason for Selection", h1_style))
@@ -231,21 +231,19 @@ def build_pdf() -> Path:
     tech_table.setStyle(
         TableStyle(
             [
-                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#0f172a")),
-                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#e2e8f0")),
+                ("TEXTCOLOR", (0, 0), (-1, -1), colors.black),
                 ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
                 ("FONTSIZE", (0, 0), (-1, -1), 8.8),
-                ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#cbd5e1")),
-                ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#f8fafc")]),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
                 ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-                ("PADDING", (0, 0), (-1, -1), 6),
+                ("PADDING", (0, 0), (-1, -1), 5),
             ]
         )
     )
     story.append(tech_table)
 
     # 6. Project Screenshots (Proof of Work)
-    story.append(PageBreak())
     story.append(Paragraph("6. Project Screenshots (Proof of Work)", h1_style))
     story.append(
         Paragraph(
@@ -274,12 +272,15 @@ def build_pdf() -> Path:
     ]
 
     for caption, img_path, desc in screenshots:
-        story.append(Paragraph(caption, h2_style))
-        story.append(Paragraph(desc, body_style))
+        block = [
+            Paragraph(caption, h2_style),
+            Paragraph(desc, body_style),
+        ]
         if img_path.exists():
-            img = Image(str(img_path), width=6.5 * inch, height=4.15 * inch, kind="proportional")
-            story.append(img)
-        story.append(Spacer(1, 8))
+            img = Image(str(img_path), width=6.4 * inch, height=3.55 * inch, kind="proportional")
+            block.append(img)
+        block.append(Spacer(1, 4))
+        story.append(KeepTogether(block))
 
     # 7. Open Source Repository
     story.append(Paragraph("7. Open Source Repository", h1_style))
@@ -292,7 +293,7 @@ def build_pdf() -> Path:
     story.append(
         Paragraph(
             "<b>GitHub Repository Link:</b> "
-            "<font color='#0369a1'><u>https://github.com/arman0524/CipherBreak-Lab</u></font>",
+            "<u>https://github.com/arman0524/CipherBreak-Lab</u>",
             body_style,
         )
     )
