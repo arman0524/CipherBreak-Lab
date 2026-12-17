@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CipherBreak Lab — Ethical Brute-Force Simulator</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">CB</div>
+      <div>
+        <h1>CipherBreak Lab</h1>
+        <p class="subtitle">Educational Brute-Force Simulator &amp; Password Resilience Platform</p>
+      </div>
+    </div>
+    <nav class="nav-tabs" aria-label="Primary sections">
+      <button class="tab-btn active" data-tab="simulator">Attack Simulator</button>
+      <button class="tab-btn" data-tab="analyzer">Analyzer &amp; Hash Lab</button>
+      <button class="tab-btn" data-tab="backend">Backend Data &amp; Learners</button>
+    </nav>
+    <div class="sandbox-pill">Isolated Local Sandbox</div>
+  </header>
+
+  <main class="container">
+    <!-- KPI Strip -->
+    <section class="kpi-grid" aria-label="Dashboard metrics">
+      <article class="kpi-card">
+        <span class="kpi-label">Total Simulations</span>
+        <strong class="kpi-value" id="stat-total">—</strong>
+        <span class="kpi-sub">Persisted in SQLite</span>
+      </article>
+      <article class="kpi-card danger">
+        <span class="kpi-label">Passwords Cracked</span>
+        <strong class="kpi-value" id="stat-cracked">—</strong>
+        <span class="kpi-sub">Weak or unprotected targets</span>
+      </article>
+      <article class="kpi-card success">
+        <span class="kpi-label">Defended / Blocked</span>
+        <strong class="kpi-value" id="stat-defended">—</strong>
+        <span class="kpi-sub">Stopped by lockout or entropy</span>
+      </article>
+      <article class="kpi-card accent">
+        <span class="kpi-label">Avg Password Entropy</span>
+        <strong class="kpi-value" id="stat-entropy">—</strong>
+        <span class="kpi-sub">Registered learners: <span id="stat-learners">0</span></span>
+      </article>
+    </section>
+
+    <!-- TAB 1: ATTACK SIMULATOR -->
+    <section id="tab-simulator" class="tab-panel active">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h2>1. Configure Isolated Attack Simulation</h2>
+            <span class="badge">Ethical Sandbox</span>
+          </div>
+          <form id="sim-form" class="form-stack">
+            <div class="form-row">
+              <label for="sim-label">Target Profile Label</label>
+              <input id="sim-label" type="text" value="Campus Portal Test" maxlength="64" required />
+            </div>
+
+            <div class="form-row">
+              <label for="sim-password">Target Password (Sandboxed)</label>
+              <div class="input-with-presets">
+                <input id="sim-password" type="text" value="admin123" maxlength="32" required />
+                <div class="preset-chips">
+                  <button type="button" class="chip" data-pw="123456">123456</button>
+                  <button type="button" class="chip" data-pw="admin123">admin123</button>
+                  <button type="button" class="chip" data-pw="P@ssw0rd2025">P@ssw0rd2025</button>
+                  <button type="button" class="chip" data-pw="Tr0ub4dor&amp;99!">Strong</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid-2-tight">
+              <div class="form-row">
+                <label for="sim-mode">Attack Strategy</label>
+                <select id="sim-mode">
+                  <option value="dictionary">Dictionary Attack (Wordlist)</option>
+                  <option value="hybrid">Hybrid (Leetspeak + Suffixes)</option>
+                  <option value="incremental">Incremental (Charset Brute-Force)</option>
+                </select>
+              </div>
+              <div class="form-row">
+                <label for="sim-algo">Target Hash Algorithm</label>
+                <select id="sim-algo">
+                  <option value="md5">MD5 (Fast / Legacy)</option>
+                  <option value="sha256" selected>SHA-256 (Fast Hash)</option>
+                  <option value="bcrypt">bcrypt (Salted Adaptive)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid-2-tight">
+              <div class="form-row">
+                <label for="sim-max">Safety Attempt Cap</label>
+                <input id="sim-max" type="number" value="25000" min="10" max="200000" />
+              </div>
+              <div class="form-row toggle-row">
+                <label class="checkbox-label">
+                  <input id="sim-ratelimit" type="checkbox" />
+                  <span>Enable Defense: Rate Limit &amp; Lockout (5 tries)</span>
+                </label>
+              </div>
+            </div>
+
+            <button type="submit" class="btn-primary" id="sim-submit">
+              Launch Ethical Simulation
+            </button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>2. Simulation Telemetry &amp; Outcome</h2>
+            <span id="sim-status-badge" class="badge muted">Ready</span>
+          </div>
+          <div id="sim-result-box" class="result-empty">
+            Configure a target password and click <strong>Launch Ethical Simulation</strong> to observe attack speed, attempt trace, and defense recommendations.
+          </div>
+        </div>
+      </div>
+
+      <!-- Analytics Chart Row -->
+      <div class="card mt-16">
+        <div class="card-header">
+          <h2>Simulation Mode &amp; Outcome Analytics</h2>
+          <span class="badge muted">Live SQLite Aggregation</span>
+        </div>
+        <div id="analytics-bars" class="analytics-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: ANALYZER & HASH LAB -->
+    <section id="tab-analyzer" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h2>Password Resilience &amp; Entropy Analyzer</h2>
+            <span class="badge">Live Meter</span>
+          </div>
+          <div class="form-stack">
+            <div class="form-row">
+              <label for="analyze-input">Enter Password to Evaluate</label>
+              <input id="analyze-input" type="text" value="Welcome2025!" placeholder="Type any password..." />
+            </div>
+            <button type="button" id="analyze-btn" class="btn-primary">Analyze Password Strength</button>
+          </div>
+          <div id="analyze-output" class="mt-16"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Cryptographic Hash Cost Benchmark</h2>
+            <span class="badge">MD5 vs SHA-256 vs bcrypt</span>
+          </div>
+          <p class="muted-text">
+            Why fast hashes fail for passwords: compare how many hashes per second an attacker can compute on identical hardware.
+          </p>
+          <button type="button" id="benchmark-btn" class="btn-primary mt-12">
+            Run Live Hash Benchmark
+          </button>
+          <div id="benchmark-output" class="mt-16"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: BACKEND DATA & LEARNERS -->
+    <section id="tab-backend" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h2>Learner Registration (bcrypt Encrypted)</h2>
+            <span class="badge">Backend Encryption</span>
+          </div>
+          <form id="learner-form" class="form-stack">
+            <div class="form-row">
+              <label for="learner-user">Username</label>
+              <input id="learner-user" type="text" placeholder="e.g. aarav_sec" minlength="3" required />
+            </div>
+            <div class="form-row">
+              <label for="learner-role">Role</label>
+              <select id="learner-role">
+                <option value="Student">Student</option>
+                <option value="Educator">Educator</option>
+                <option value="Security Analyst">Security Analyst</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label for="learner-pass">Password (Hashed with bcrypt before DB insert)</label>
+              <input id="learner-pass" type="password" placeholder="Min 4 characters" minlength="4" required />
+            </div>
+            <button type="submit" class="btn-primary">Register Learner</button>
+          </form>
+          <div id="learner-msg" class="mt-12"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Registered Learners (SQLite Table)</h2>
+            <span class="badge muted">No Plaintext Stored</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Username</th>
+                  <th>Role</th>
+                  <th>bcrypt Hash Preview</th>
+                  <th>Entropy</th>
+                </tr>
+              </thead>
+              <tbody id="learners-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mt-16">
+        <div class="card-header">
+          <h2>Persisted Simulation Audit Logs (Backend SQLite Data)</h2>
+          <button type="button" id="refresh-logs-btn" class="btn-secondary">Refresh Logs</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Run ID</th>
+                <th>Target</th>
+                <th>Mode</th>
+                <th>Hash</th>
+                <th>Defense</th>
+                <th>Outcome</th>
+                <th>Attempts</th>
+                <th>Speed (att/s)</th>
+                <th>Entropy</th>
+                <th>Timestamp</th>
+              </tr>
+            </thead>
+            <tbody id="logs-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
