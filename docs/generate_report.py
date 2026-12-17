@@ -18,7 +18,7 @@ from reportlab.platypus import (
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 SCREENSHOTS_DIR = BASE_DIR / "docs" / "screenshots"
-OUTPUT_PDF = BASE_DIR / "docs" / "CS_CipherBreakLab_YourName.pdf"
+OUTPUT_PDF = BASE_DIR / "docs" / "CS _ CipherBreakLab _ Arman.pdf"
 
 
 def build_pdf() -> Path:
@@ -29,7 +29,7 @@ def build_pdf() -> Path:
         leftMargin=50,
         topMargin=50,
         bottomMargin=50,
-        title="CS_CipherBreakLab_YourName",
+        title="CS _ CipherBreakLab _ Arman",
     )
 
     styles = getSampleStyleSheet()
@@ -91,7 +91,8 @@ def build_pdf() -> Path:
     story.append(
         Paragraph(
             "<b>Track:</b> Cyber Security (Ethical Hacking Awareness) &nbsp;|&nbsp; "
-            "<b>Submission File:</b> CS _ CipherBreakLab _ YourName.pdf",
+            "<b>Author:</b> Arman &nbsp;|&nbsp; "
+            "<b>Submission File:</b> CS _ CipherBreakLab _ Arman.pdf",
             subtitle_style,
         )
     )
@@ -238,8 +239,7 @@ def build_pdf() -> Path:
     )
     story.append(
         Paragraph(
-            "<b>GitHub Repository Link:</b> <font color='#0369a1'><u>https://github.com/&lt;your-github-username&gt;/cipherbreak-lab</u></font> "
-            "<i>(Update with your pushed GitHub URL before final portal upload.)</i>",
+            "<b>GitHub Repository Link:</b> <font color='#0369a1'><u>https://github.com/arman0524/CipherBreak-Lab</u></font>",
             body_style,
         )
     )
