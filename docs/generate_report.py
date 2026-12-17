@@ -219,7 +219,20 @@ def build_pdf() -> Path:
 
     # 5. Technology Stack
     story.append(Paragraph("5. Technology Stack", h1_style))
-    tech_data = [
+    cell_style = ParagraphStyle(
+        "TableCell",
+        parent=body_style,
+        fontSize=8.8,
+        leading=11.5,
+        textColor=colors.black,
+        spaceAfter=0,
+    )
+    cell_header_style = ParagraphStyle(
+        "TableHeader",
+        parent=cell_style,
+        fontName="Helvetica-Bold",
+    )
+    raw_tech_rows = [
         ["Layer", "Technologies Used", "Role in CipherBreak Lab"],
         ["Backend Framework", "Python 3.12, FastAPI, Uvicorn, Pydantic v2", "REST API, request validation, simulation & analysis endpoints"],
         ["Cryptography & Security", "bcrypt 4.2.1, hashlib (MD5, SHA-256)", "Salted password hashing, live cost benchmarking, sandbox checks"],
@@ -227,7 +240,11 @@ def build_pdf() -> Path:
         ["Frontend Interface", "HTML5, CSS3, Vanilla JavaScript", "Dark-mode Cyber Lab UI, live telemetry, SQLite data tables"],
         ["Testing & Reporting", "pytest, httpx TestClient, ReportLab", "9 automated unit/integration tests & PDF report generation"],
     ]
-    tech_table = Table(tech_data, colWidths=[1.4 * inch, 2.3 * inch, 2.9 * inch])
+    tech_data = [
+        [Paragraph(col, cell_header_style if r_idx == 0 else cell_style) for col in row]
+        for r_idx, row in enumerate(raw_tech_rows)
+    ]
+    tech_table = Table(tech_data, colWidths=[1.5 * inch, 2.4 * inch, 3.1 * inch])
     tech_table.setStyle(
         TableStyle(
             [
