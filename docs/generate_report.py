@@ -59,6 +59,7 @@ def build_pdf() -> Path:
         textColor=colors.black,
         spaceBefore=10,
         spaceAfter=4,
+        keepWithNext=True,
     )
     h2_style = ParagraphStyle(
         "H2",
@@ -68,6 +69,7 @@ def build_pdf() -> Path:
         textColor=colors.black,
         spaceBefore=6,
         spaceAfter=2,
+        keepWithNext=True,
     )
     body_style = ParagraphStyle(
         "Body",
@@ -261,14 +263,14 @@ def build_pdf() -> Path:
     story.append(tech_table)
 
     # 6. Project Screenshots (Proof of Work)
-    story.append(Paragraph("6. Project Screenshots (Proof of Work)", h1_style))
-    story.append(
+    sec6_header = [
+        Paragraph("6. Project Screenshots (Proof of Work)", h1_style),
         Paragraph(
             "All screenshots below were captured from the live running application at <i>http://127.0.0.1:8000</i>. "
             "Additionally, all <b>9/9 automated pytest unit and API integration tests</b> pass (<i>0.94s</i>).",
             body_style,
-        )
-    )
+        ),
+    ]
 
     screenshots = [
         (
@@ -288,13 +290,14 @@ def build_pdf() -> Path:
         ),
     ]
 
-    for caption, img_path, desc in screenshots:
-        block = [
+    for idx, (caption, img_path, desc) in enumerate(screenshots):
+        block = sec6_header if idx == 0 else []
+        block.extend([
             Paragraph(caption, h2_style),
             Paragraph(desc, body_style),
-        ]
+        ])
         if img_path.exists():
-            img = Image(str(img_path), width=6.4 * inch, height=3.55 * inch, kind="proportional")
+            img = Image(str(img_path), width=6.4 * inch, height=3.25 * inch, kind="proportional")
             block.append(img)
         block.append(Spacer(1, 4))
         story.append(KeepTogether(block))
